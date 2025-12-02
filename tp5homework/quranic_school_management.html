@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Quranic School Management</title>
+<style>
+body { margin:0; font-family:Poppins,sans-serif; display:flex; flex-direction:column; height:100vh; }
+.sidebar { width:100%; background:#c7f0c2; padding:10px; display:flex; flex-wrap:wrap; justify-content:center; }
+.sidebar button { padding:10px 15px; margin:5px; border:none; border-radius:8px; cursor:pointer; font-size:16px; background:#a4e1a1; transition:all .3s; }
+.sidebar button:hover { background:#7ed957; transform:scale(1.05); }
+.tabs button { border:none; background:#ecfce9; margin:3px; padding:8px 15px; border-radius:10px; cursor:pointer; transition:0.3s; }
+.tabs button:hover { background:#c2f7c0; }
+.tabs button.active { background:#a2e5a0; font-weight:bold; }
+.content { flex:1; padding:20px; overflow-y:auto; text-align:center; }
+table { width:100%; border-collapse: collapse; margin-top:10px; }
+th, td { border:1px solid #ccc; padding:8px; }
+th { background-color:#d9f8c4; }
+tr:nth-child(even){ background:#f6fff6; }
+img { width:80%; border-radius:20px; margin-top:20px; }
+.bottombar { width:100%; background:#f5fff5; padding:20px; border-top:1px solid #d0e8d0; text-align:center; font-size:15px; }
+.undo-btn { background:#ff9800 !important; color:white; margin-left:10px; }
+.status { padding:4px 8px; border-radius:12px; font-size:12px; font-weight:bold; }
+.status.paid { background:#c8e6c9; color:#2e7d32; }
+.status.unpaid { background:#ffcdd2; color:#c62828; }
+.add-form { background:#f1f8e9; padding:15px; border-radius:10px; margin:20px 0; text-align:left; }
+.form-row { display:flex; gap:10px; margin-bottom:10px; flex-wrap:wrap; }
+.form-input { flex:1; min-width:200px; padding:8px; border:1px solid #a4e1a1; border-radius:5px; }
+.form-btn { background:#4caf50; color:white; padding:10px 20px; border:none; border-radius:5px; cursor:pointer; font-size:14px; }
+.form-btn:hover { background:#388e3c; }
+.action-btn { padding:6px 12px; margin:2px; border:none; border-radius:4px; cursor:pointer; font-size:12px; }
+.action-btn.delete { background:#f44336; color:white; }
+.action-btn.delete:hover { background:#d32f2f; }
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+<button onclick="showSection('home')">🏠 Home</button>
+<button onclick="showSection('students')">👨‍🎓 Students</button>
+<button onclick="showSection('teachers')">👩‍🏫 Teachers</button>
+<button onclick="showSection('groups')">📚 Groups</button>
+<button onclick="showSection('events')">🕌 Events</button>
+<button onclick="showSection('subscriptions')">💳 Subscriptions</button>
+<button onclick="undoAction()" class="undo-btn">↩️ Undo Last Action</button>
+</div>
+
+<div class="content" id="content">
+<div id="home">
+<h2>Welcome to Quranic School Management System</h2>
+<p>“And We have certainly made the Quran easy for remembrance, so is there any who will remember?” (Al-Qamar 54:17)</p>
+<img src="https://via.placeholder.com/800x400/4caf50/ffffff?text=Quranic+School+Management" alt="Quranic School">
+<div class="bottombar">
+<h3>📅 Opening Hours</h3>
+<p>Sunday to Thursday | 8:00 AM - 4:00 PM</p>
+<h3>📞 Contact</h3>
+<p>Email: contact@quranicschool.com | Phone: 0550-000000</p>
+<h3>🔄 Management Features</h3>
+<p>Add, Remove, and Undo operations for all entities</p>
+</div>
+</div>
+
+<div id="students" style="display:none;">
+    <h2>👨‍🎓 Students Management</h2>
+    
+    <div class="add-form">
+        <h3>➕ Add New Student</h3>
+        <div class="form-row">
+            <input type="text" id="newStudentName" placeholder="Full Name" class="form-input">
+            <input type="email" id="newStudentEmail" placeholder="Email" class="form-input">
+            <input type="text" id="newStudentPhone" placeholder="Phone" class="form-input">
+            <select id="newStudentGroup" class="form-input">
+                <option value="Group 1">Group 1</option>
+                <option value="Group 2">Group 2</option>
+                <option value="Group 3">Group 3</option>
+                <option value="Group 4">Group 4</option>
+            </select>
+        </div>
+        <button onclick="addNewStudent()" class="form-btn">➕ Add Student</button>
+    </div>
+    
+    <table>
+        <tr>
+            <th>ID</th><th>Name</th><th>Group</th><th>Status</th><th>Email</th><th>Phone</th><th>Skills</th><th>Interests</th><th>Actions</th>
+        </tr>
+        
+            <tr>
+                <td>1</td>
+                <td>Amir Ben Ali</td>
+                <td>Group 1</td>
+                <td><span class="status paid">paid</span></td>
+                <td>student1@example.com</td>
+                <td>0550-100001</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(1)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td>Sara Bensalem</td>
+                <td>Group 1</td>
+                <td><span class="status unpaid">unpaid</span></td>
+                <td>student2@example.com</td>
+                <td>0550-100002</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(2)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>3</td>
+                <td>Youssef Amrani</td>
+                <td>Group 1</td>
+                <td><span class="status paid">paid</span></td>
+                <td>student3@example.com</td>
+                <td>0550-100003</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(3)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>4</td>
+                <td>Leila Khaled</td>
+                <td>Group 1</td>
+                <td><span class="status unpaid">unpaid</span></td>
+                <td>student4@example.com</td>
+                <td>0550-100004</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(4)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>5</td>
+                <td>Omar Mansouri</td>
+                <td>Group 1</td>
+                <td><span class="status paid">paid</span></td>
+                <td>student5@example.com</td>
+                <td>0550-100005</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(5)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>6</td>
+                <td>Meryem Bouaziz</td>
+                <td>Group 1</td>
+                <td><span class="status unpaid">unpaid</span></td>
+                <td>student6@example.com</td>
+                <td>0550-100006</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(6)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>7</td>
+                <td>Ali Ben Ali</td>
+                <td>Group 1</td>
+                <td><span class="status paid">paid</span></td>
+                <td>student7@example.com</td>
+                <td>0550-100007</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(7)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>8</td>
+                <td>Nadia Bensalem</td>
+                <td>Group 1</td>
+                <td><span class="status unpaid">unpaid</span></td>
+                <td>student8@example.com</td>
+                <td>0550-100008</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(8)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>9</td>
+                <td>Hassan Amrani</td>
+                <td>Group 1</td>
+                <td><span class="status paid">paid</span></td>
+                <td>student9@example.com</td>
+                <td>0550-100009</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(9)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>10</td>
+                <td>Fatima Khaled</td>
+                <td>Group 1</td>
+                <td><span class="status unpaid">unpaid</span></td>
+                <td>student10@example.com</td>
+                <td>0550-100010</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(10)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>11</td>
+                <td>Amir Mansouri</td>
+                <td>Group 1</td>
+                <td><span class="status paid">paid</span></td>
+                <td>student11@example.com</td>
+                <td>0550-100011</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(11)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>12</td>
+                <td>Sara Bouaziz</td>
+                <td>Group 1</td>
+                <td><span class="status unpaid">unpaid</span></td>
+                <td>student12@example.com</td>
+                <td>0550-100012</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(12)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>13</td>
+                <td>Youssef Ben Ali</td>
+                <td>Group 1</td>
+                <td><span class="status paid">paid</span></td>
+                <td>student13@example.com</td>
+                <td>0550-100013</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(13)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>14</td>
+                <td>Leila Bensalem</td>
+                <td>Group 1</td>
+                <td><span class="status unpaid">unpaid</span></td>
+                <td>student14@example.com</td>
+                <td>0550-100014</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(14)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>15</td>
+                <td>Omar Amrani</td>
+                <td>Group 1</td>
+                <td><span class="status paid">paid</span></td>
+                <td>student15@example.com</td>
+                <td>0550-100015</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(15)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>16</td>
+                <td>Meryem Khaled</td>
+                <td>Group 2</td>
+                <td><span class="status unpaid">unpaid</span></td>
+                <td>student16@example.com</td>
+                <td>0550-100016</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(16)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>17</td>
+                <td>Ali Mansouri</td>
+                <td>Group 2</td>
+                <td><span class="status paid">paid</span></td>
+                <td>student17@example.com</td>
+                <td>0550-100017</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(17)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>18</td>
+                <td>Nadia Bouaziz</td>
+                <td>Group 2</td>
+                <td><span class="status unpaid">unpaid</span></td>
+                <td>student18@example.com</td>
+                <td>0550-100018</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(18)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>19</td>
+                <td>Hassan Ben Ali</td>
+                <td>Group 2</td>
+                <td><span class="status paid">paid</span></td>
+                <td>student19@example.com</td>
+                <td>0550-100019</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(19)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>20</td>
+                <td>Fatima Bensalem</td>
+                <td>Group 2</td>
+                <td><span class="status unpaid">unpaid</span></td>
+                <td>student20@example.com</td>
+                <td>0550-100020</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(20)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>21</td>
+                <td>Amir Amrani</td>
+                <td>Group 2</td>
+                <td><span class="status paid">paid</span></td>
+                <td>student21@example.com</td>
+                <td>0550-100021</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(21)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>22</td>
+                <td>Sara Khaled</td>
+                <td>Group 2</td>
+                <td><span class="status unpaid">unpaid</span></td>
+                <td>student22@example.com</td>
+                <td>0550-100022</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(22)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>23</td>
+                <td>Youssef Mansouri</td>
+                <td>Group 2</td>
+                <td><span class="status paid">paid</span></td>
+                <td>student23@example.com</td>
+                <td>0550-100023</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(23)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>24</td>
+                <td>Leila Bouaziz</td>
+                <td>Group 2</td>
+                <td><span class="status unpaid">unpaid</span></td>
+                <td>student24@example.com</td>
+                <td>0550-100024</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(24)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>25</td>
+                <td>Omar Ben Ali</td>
+                <td>Group 2</td>
+                <td><span class="status paid">paid</span></td>
+                <td>student25@example.com</td>
+                <td>0550-100025</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(25)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>26</td>
+                <td>Meryem Bensalem</td>
+                <td>Group 2</td>
+                <td><span class="status unpaid">unpaid</span></td>
+                <td>student26@example.com</td>
+                <td>0550-100026</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(26)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>27</td>
+                <td>Ali Amrani</td>
+                <td>Group 2</td>
+                <td><span class="status paid">paid</span></td>
+                <td>student27@example.com</td>
+                <td>0550-100027</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(27)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>28</td>
+                <td>Nadia Khaled</td>
+                <td>Group 2</td>
+                <td><span class="status unpaid">unpaid</span></td>
+                <td>student28@example.com</td>
+                <td>0550-100028</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(28)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>29</td>
+                <td>Hassan Mansouri</td>
+                <td>Group 2</td>
+                <td><span class="status paid">paid</span></td>
+                <td>student29@example.com</td>
+                <td>0550-100029</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(29)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>30</td>
+                <td>Fatima Bouaziz</td>
+                <td>Group 2</td>
+                <td><span class="status unpaid">unpaid</span></td>
+                <td>student30@example.com</td>
+                <td>0550-100030</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(30)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>31</td>
+                <td>Amir Ben Ali</td>
+                <td>Group 3</td>
+                <td><span class="status paid">paid</span></td>
+                <td>student31@example.com</td>
+                <td>0550-100031</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(31)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>32</td>
+                <td>Sara Bensalem</td>
+                <td>Group 3</td>
+                <td><span class="status unpaid">unpaid</span></td>
+                <td>student32@example.com</td>
+                <td>0550-100032</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(32)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>33</td>
+                <td>Youssef Amrani</td>
+                <td>Group 3</td>
+                <td><span class="status paid">paid</span></td>
+                <td>student33@example.com</td>
+                <td>0550-100033</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(33)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>34</td>
+                <td>Leila Khaled</td>
+                <td>Group 3</td>
+                <td><span class="status unpaid">unpaid</span></td>
+                <td>student34@example.com</td>
+                <td>0550-100034</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(34)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>35</td>
+                <td>Omar Mansouri</td>
+                <td>Group 3</td>
+                <td><span class="status paid">paid</span></td>
+                <td>student35@example.com</td>
+                <td>0550-100035</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(35)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>36</td>
+                <td>Meryem Bouaziz</td>
+                <td>Group 3</td>
+                <td><span class="status unpaid">unpaid</span></td>
+                <td>student36@example.com</td>
+                <td>0550-100036</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(36)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>37</td>
+                <td>Ali Ben Ali</td>
+                <td>Group 3</td>
+                <td><span class="status paid">paid</span></td>
+                <td>student37@example.com</td>
+                <td>0550-100037</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(37)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>38</td>
+                <td>Nadia Bensalem</td>
+                <td>Group 3</td>
+                <td><span class="status unpaid">unpaid</span></td>
+                <td>student38@example.com</td>
+                <td>0550-100038</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(38)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>39</td>
+                <td>Hassan Amrani</td>
+                <td>Group 3</td>
+                <td><span class="status paid">paid</span></td>
+                <td>student39@example.com</td>
+                <td>0550-100039</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(39)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>40</td>
+                <td>Fatima Khaled</td>
+                <td>Group 3</td>
+                <td><span class="status unpaid">unpaid</span></td>
+                <td>student40@example.com</td>
+                <td>0550-100040</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(40)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>41</td>
+                <td>Amir Mansouri</td>
+                <td>Group 3</td>
+                <td><span class="status paid">paid</span></td>
+                <td>student41@example.com</td>
+                <td>0550-100041</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(41)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>42</td>
+                <td>Sara Bouaziz</td>
+                <td>Group 3</td>
+                <td><span class="status unpaid">unpaid</span></td>
+                <td>student42@example.com</td>
+                <td>0550-100042</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(42)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>43</td>
+                <td>Youssef Ben Ali</td>
+                <td>Group 3</td>
+                <td><span class="status paid">paid</span></td>
+                <td>student43@example.com</td>
+                <td>0550-100043</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(43)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>44</td>
+                <td>Leila Bensalem</td>
+                <td>Group 3</td>
+                <td><span class="status unpaid">unpaid</span></td>
+                <td>student44@example.com</td>
+                <td>0550-100044</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(44)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>45</td>
+                <td>Omar Amrani</td>
+                <td>Group 3</td>
+                <td><span class="status paid">paid</span></td>
+                <td>student45@example.com</td>
+                <td>0550-100045</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(45)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>46</td>
+                <td>Meryem Khaled</td>
+                <td>Group 4</td>
+                <td><span class="status unpaid">unpaid</span></td>
+                <td>student46@example.com</td>
+                <td>0550-100046</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(46)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>47</td>
+                <td>Ali Mansouri</td>
+                <td>Group 4</td>
+                <td><span class="status paid">paid</span></td>
+                <td>student47@example.com</td>
+                <td>0550-100047</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(47)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>48</td>
+                <td>Nadia Bouaziz</td>
+                <td>Group 4</td>
+                <td><span class="status unpaid">unpaid</span></td>
+                <td>student48@example.com</td>
+                <td>0550-100048</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(48)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>49</td>
+                <td>Hassan Ben Ali</td>
+                <td>Group 4</td>
+                <td><span class="status paid">paid</span></td>
+                <td>student49@example.com</td>
+                <td>0550-100049</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(49)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>50</td>
+                <td>Fatima Bensalem</td>
+                <td>Group 4</td>
+                <td><span class="status unpaid">unpaid</span></td>
+                <td>student50@example.com</td>
+                <td>0550-100050</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(50)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>51</td>
+                <td>Amir Amrani</td>
+                <td>Group 4</td>
+                <td><span class="status paid">paid</span></td>
+                <td>student51@example.com</td>
+                <td>0550-100051</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(51)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>52</td>
+                <td>Sara Khaled</td>
+                <td>Group 4</td>
+                <td><span class="status unpaid">unpaid</span></td>
+                <td>student52@example.com</td>
+                <td>0550-100052</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(52)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>53</td>
+                <td>Youssef Mansouri</td>
+                <td>Group 4</td>
+                <td><span class="status paid">paid</span></td>
+                <td>student53@example.com</td>
+                <td>0550-100053</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(53)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>54</td>
+                <td>Leila Bouaziz</td>
+                <td>Group 4</td>
+                <td><span class="status unpaid">unpaid</span></td>
+                <td>student54@example.com</td>
+                <td>0550-100054</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(54)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>55</td>
+                <td>Omar Ben Ali</td>
+                <td>Group 4</td>
+                <td><span class="status paid">paid</span></td>
+                <td>student55@example.com</td>
+                <td>0550-100055</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(55)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>56</td>
+                <td>Meryem Bensalem</td>
+                <td>Group 4</td>
+                <td><span class="status unpaid">unpaid</span></td>
+                <td>student56@example.com</td>
+                <td>0550-100056</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(56)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>57</td>
+                <td>Ali Amrani</td>
+                <td>Group 4</td>
+                <td><span class="status paid">paid</span></td>
+                <td>student57@example.com</td>
+                <td>0550-100057</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(57)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>58</td>
+                <td>Nadia Khaled</td>
+                <td>Group 4</td>
+                <td><span class="status unpaid">unpaid</span></td>
+                <td>student58@example.com</td>
+                <td>0550-100058</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(58)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>59</td>
+                <td>Hassan Mansouri</td>
+                <td>Group 4</td>
+                <td><span class="status paid">paid</span></td>
+                <td>student59@example.com</td>
+                <td>0550-100059</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(59)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>60</td>
+                <td>Fatima Bouaziz</td>
+                <td>Group 4</td>
+                <td><span class="status unpaid">unpaid</span></td>
+                <td>student60@example.com</td>
+                <td>0550-100060</td>
+                <td>Quran Reading</td>
+                <td>Tafsir</td>
+                <td>
+                    <button onclick="removeStudent(60)" class="action-btn delete">Delete</button>
+                </td>
+            </tr>
+    </table>
+    </div>
+<div id="teachers" style="display:none;">
+    <h2>👩‍🏫 Teachers Management</h2>
+    
+    <div class="add-form">
+        <h3>➕ Add New Teacher</h3>
+        <div class="form-row">
+            <input type="text" id="newTeacherName" placeholder="Full Name" class="form-input">
+            <input type="email" id="newTeacherEmail" placeholder="Email" class="form-input">
+            <input type="text" id="newTeacherPhone" placeholder="Phone" class="form-input">
+            <input type="text" id="newTeacherSkills" placeholder="Skills" class="form-input">
+        </div>
+        <button onclick="addNewTeacher()" class="form-btn">➕ Add Teacher</button>
+    </div>
+    
+    <table>
+        <tr>
+            <th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Address</th><th>Join Date</th><th>Skills</th><th>Interests</th><th>Actions</th>
+        </tr>
+        
+        <tr>
+            <td>1</td>
+            <td>Ahmed Ben Ali</td>
+            <td>ahmed@example.com</td>
+            <td>0550-123456</td>
+            <td>Algiers</td>
+            <td>2022-01-15</td>
+            <td>Tajwid</td>
+            <td>Teaching Quran</td>
+            <td>
+                <button onclick="removeTeacher(1)" class="action-btn delete">Delete</button>
+            </td>
+        </tr>
+        <tr>
+            <td>2</td>
+            <td>Fatima Bensalem</td>
+            <td>fatima@example.com</td>
+            <td>0551-987654</td>
+            <td>Oran</td>
+            <td>2021-03-22</td>
+            <td>Arabic</td>
+            <td>Quranic Studies</td>
+            <td>
+                <button onclick="removeTeacher(2)" class="action-btn delete">Delete</button>
+            </td>
+        </tr>
+        <tr>
+            <td>3</td>
+            <td>Youssef Amrani</td>
+            <td>youssef@example.com</td>
+            <td>0552-765432</td>
+            <td>Constantine</td>
+            <td>2023-05-10</td>
+            <td>Tafsir</td>
+            <td>Islamic Education</td>
+            <td>
+                <button onclick="removeTeacher(3)" class="action-btn delete">Delete</button>
+            </td>
+        </tr>
+        <tr>
+            <td>4</td>
+            <td>Sara Khaled</td>
+            <td>sara@example.com</td>
+            <td>0553-222333</td>
+            <td>Blida</td>
+            <td>2022-09-01</td>
+            <td>Recitation</td>
+            <td>Community Work</td>
+            <td>
+                <button onclick="removeTeacher(4)" class="action-btn delete">Delete</button>
+            </td>
+        </tr>
+    </table>
+    </div>
+<div id="groups" style="display:none;">
+    <h2>📚 Groups</h2>
+    <table>
+        <tr><th>Group</th><th>Teacher</th><th>Skills</th><th>Students</th></tr>
+        
+        <tr>
+            <td>Group 1</td>
+            <td>Ahmed Ben Ali</td>
+            <td>Tajwid</td>
+            <td>15</td>
+        </tr>
+        <tr>
+            <td>Group 2</td>
+            <td>Fatima Bensalem</td>
+            <td>Arabic</td>
+            <td>15</td>
+        </tr>
+        <tr>
+            <td>Group 3</td>
+            <td>Youssef Amrani</td>
+            <td>Tafsir</td>
+            <td>15</td>
+        </tr>
+        <tr>
+            <td>Group 4</td>
+            <td>Sara Khaled</td>
+            <td>Recitation</td>
+            <td>15</td>
+        </tr>
+    </table>
+    </div>
+
+<!-- EVENTS SECTION -->
+<div id="events" style="display:none;">
+<div class="tabs">
+<button onclick="showSubSection('events_general', this)">General</button>
+<button onclick="showSubSection('events_meeting', this)">Meetings</button>
+<button onclick="showSubSection('events_trip', this)">Trips</button>
+<button onclick="showSubSection('events_competition', this)">Competitions</button>
+</div>
+<div id="events_general">
+    <div class="add-form">
+        <h3>➕ Add New General Events</h3>
+        <div class="form-row">
+            <input type="text" id="newgeneralEventName" placeholder="Event Name" class="form-input">
+            <input type="text" id="newgeneralEventDesc" placeholder="Description" class="form-input">
+        </div>
+        <button onclick="addNewEvent('general')" class="form-btn">➕ Add General Events</button>
+    </div>
+    
+    <h2>General Events</h2>
+    <table>
+        <tr><th>Type</th><th>Name</th><th>Description</th><th>Date</th><th>Organizer</th><th>Participants</th><th>Actions</th></tr>
+        
+        <tr>
+            <td>Event</td>
+            <td>Quran Recitation Contest</td>
+            <td>A competition for best recitation.</td>
+            <td>2025-11-15</td>
+            <td>Ahmed Ben Ali</td>
+            <td>Amir Ben Ali, Sara Bensalem, Youssef Amrani...</td>
+            <td>
+                <button onclick="removeEvent('Quran Recitation Contest', 'general')" class="action-btn delete">Delete</button>
+            </td>
+        </tr>
+        <tr>
+            <td>Event</td>
+            <td>Ramadan Charity</td>
+            <td>Community charity during Ramadan.</td>
+            <td>2025-03-10</td>
+            <td>Sara Khaled</td>
+            <td>Meryem Khaled, Ali Mansouri, Nadia Bouaziz...</td>
+            <td>
+                <button onclick="removeEvent('Ramadan Charity', 'general')" class="action-btn delete">Delete</button>
+            </td>
+        </tr>
+    </table>
+    </div>
+<div id="events_meeting" style="display:none;">
+    <div class="add-form">
+        <h3>➕ Add New Meetings</h3>
+        <div class="form-row">
+            <input type="text" id="newmeetingEventName" placeholder="Event Name" class="form-input">
+            <input type="text" id="newmeetingEventDesc" placeholder="Description" class="form-input">
+        </div>
+        <button onclick="addNewEvent('meeting')" class="form-btn">➕ Add Meetings</button>
+    </div>
+    
+    <h2>Meetings</h2>
+    <table>
+        <tr><th>Type</th><th>Name</th><th>Description</th><th>Date</th><th>Organizer</th><th>Participants</th><th>Actions</th></tr>
+        
+        <tr>
+            <td>Meeting</td>
+            <td>Teachers Meeting</td>
+            <td>Monthly teacher coordination.</td>
+            <td>2025-04-01</td>
+            <td>Fatima Bensalem</td>
+            <td>Ahmed Ben Ali, Fatima Bensalem, Youssef Amrani...</td>
+            <td>
+                <button onclick="removeEvent('Teachers Meeting', 'meeting')" class="action-btn delete">Delete</button>
+            </td>
+        </tr>
+    </table>
+    </div>
+<div id="events_trip" style="display:none;">
+    <div class="add-form">
+        <h3>➕ Add New Trips</h3>
+        <div class="form-row">
+            <input type="text" id="newtripEventName" placeholder="Event Name" class="form-input">
+            <input type="text" id="newtripEventDesc" placeholder="Description" class="form-input">
+        </div>
+        <button onclick="addNewEvent('trip')" class="form-btn">➕ Add Trips</button>
+    </div>
+    
+    <h2>Trips</h2>
+    <table>
+        <tr><th>Type</th><th>Name</th><th>Description</th><th>Date</th><th>Organizer</th><th>Participants</th><th>Actions</th></tr>
+        
+        <tr>
+            <td>Trip</td>
+            <td>Educational Trip</td>
+            <td>Trip to Quranic Museum.</td>
+            <td>2025-05-10</td>
+            <td>Youssef Amrani</td>
+            <td>Amir Ben Ali, Sara Bensalem, Youssef Amrani...</td>
+            <td>
+                <button onclick="removeEvent('Educational Trip', 'trip')" class="action-btn delete">Delete</button>
+            </td>
+        </tr>
+    </table>
+    </div>
+<div id="events_competition" style="display:none;">
+    <div class="add-form">
+        <h3>➕ Add New Competitions</h3>
+        <div class="form-row">
+            <input type="text" id="newcompetitionEventName" placeholder="Event Name" class="form-input">
+            <input type="text" id="newcompetitionEventDesc" placeholder="Description" class="form-input">
+        </div>
+        <button onclick="addNewEvent('competition')" class="form-btn">➕ Add Competitions</button>
+    </div>
+    
+    <h2>Competitions</h2>
+    <table>
+        <tr><th>Type</th><th>Name</th><th>Description</th><th>Date</th><th>Organizer</th><th>Participants</th><th>Actions</th></tr>
+        
+        <tr>
+            <td>Competition</td>
+            <td>Quran Memorization</td>
+            <td>Competition for memorization.</td>
+            <td>2025-06-15</td>
+            <td>Ahmed Ben Ali</td>
+            <td>Meryem Khaled, Ali Mansouri, Nadia Bouaziz...</td>
+            <td>
+                <button onclick="removeEvent('Quran Memorization', 'competition')" class="action-btn delete">Delete</button>
+            </td>
+        </tr>
+    </table>
+    </div>
+</div>
+
+<!-- SUBSCRIPTIONS SECTION -->
+<div id="subscriptions" style="display:none;">
+<div class="tabs">
+<button onclick="showSubSection('sub_monthly', this)">Monthly</button>
+<button onclick="showSubSection('sub_annual', this)">Annual</button>
+<button onclick="showSubSection('sub_donation', this)">Donations</button>
+</div>
+<div id="sub_monthly">
+    <h2>Monthly Subscriptions</h2>
+    <table>
+        <tr><th>Student ID</th><th>Amount</th><th>Date</th><th>Status</th><th>Type</th></tr>
+        <tr><td>1</td><td>3000</td><td>2025-02-01</td><td>paid</td><td>Mensuel</td></tr><tr><td>4</td><td>3000</td><td>2025-02-01</td><td>paid</td><td>Mensuel</td></tr><tr><td>7</td><td>3000</td><td>2025-02-01</td><td>paid</td><td>Mensuel</td></tr><tr><td>10</td><td>3000</td><td>2025-02-01</td><td>paid</td><td>Mensuel</td></tr><tr><td>13</td><td>3000</td><td>2025-02-01</td><td>paid</td><td>Mensuel</td></tr><tr><td>16</td><td>3000</td><td>2025-02-01</td><td>paid</td><td>Mensuel</td></tr><tr><td>19</td><td>3000</td><td>2025-02-01</td><td>paid</td><td>Mensuel</td></tr><tr><td>22</td><td>3000</td><td>2025-02-01</td><td>paid</td><td>Mensuel</td></tr><tr><td>25</td><td>3000</td><td>2025-02-01</td><td>paid</td><td>Mensuel</td></tr><tr><td>28</td><td>3000</td><td>2025-02-01</td><td>paid</td><td>Mensuel</td></tr><tr><td>31</td><td>3000</td><td>2025-02-01</td><td>paid</td><td>Mensuel</td></tr><tr><td>34</td><td>3000</td><td>2025-02-01</td><td>paid</td><td>Mensuel</td></tr><tr><td>37</td><td>3000</td><td>2025-02-01</td><td>paid</td><td>Mensuel</td></tr><tr><td>40</td><td>3000</td><td>2025-02-01</td><td>paid</td><td>Mensuel</td></tr><tr><td>43</td><td>3000</td><td>2025-02-01</td><td>paid</td><td>Mensuel</td></tr><tr><td>46</td><td>3000</td><td>2025-02-01</td><td>paid</td><td>Mensuel</td></tr><tr><td>49</td><td>3000</td><td>2025-02-01</td><td>paid</td><td>Mensuel</td></tr><tr><td>52</td><td>3000</td><td>2025-02-01</td><td>paid</td><td>Mensuel</td></tr><tr><td>55</td><td>3000</td><td>2025-02-01</td><td>paid</td><td>Mensuel</td></tr><tr><td>58</td><td>3000</td><td>2025-02-01</td><td>paid</td><td>Mensuel</td></tr>
+    </table>
+    </div>
+<div id="sub_annual" style="display:none;">
+    <h2>Annual Subscriptions</h2>
+    <table>
+        <tr><th>Student ID</th><th>Amount</th><th>Date</th><th>Status</th><th>Type</th></tr>
+        <tr><td>2</td><td>30000</td><td>2025-01-01</td><td>paid</td><td>Annuel</td></tr><tr><td>3</td><td>30000</td><td>2025-01-01</td><td>paid</td><td>Annuel</td></tr><tr><td>5</td><td>30000</td><td>2025-01-01</td><td>paid</td><td>Annuel</td></tr><tr><td>6</td><td>30000</td><td>2025-01-01</td><td>paid</td><td>Annuel</td></tr><tr><td>8</td><td>30000</td><td>2025-01-01</td><td>paid</td><td>Annuel</td></tr><tr><td>9</td><td>30000</td><td>2025-01-01</td><td>paid</td><td>Annuel</td></tr><tr><td>11</td><td>30000</td><td>2025-01-01</td><td>paid</td><td>Annuel</td></tr><tr><td>12</td><td>30000</td><td>2025-01-01</td><td>paid</td><td>Annuel</td></tr><tr><td>14</td><td>30000</td><td>2025-01-01</td><td>paid</td><td>Annuel</td></tr><tr><td>15</td><td>30000</td><td>2025-01-01</td><td>paid</td><td>Annuel</td></tr><tr><td>17</td><td>30000</td><td>2025-01-01</td><td>paid</td><td>Annuel</td></tr><tr><td>18</td><td>30000</td><td>2025-01-01</td><td>paid</td><td>Annuel</td></tr><tr><td>20</td><td>30000</td><td>2025-01-01</td><td>paid</td><td>Annuel</td></tr><tr><td>21</td><td>30000</td><td>2025-01-01</td><td>paid</td><td>Annuel</td></tr><tr><td>23</td><td>30000</td><td>2025-01-01</td><td>paid</td><td>Annuel</td></tr><tr><td>24</td><td>30000</td><td>2025-01-01</td><td>paid</td><td>Annuel</td></tr><tr><td>26</td><td>30000</td><td>2025-01-01</td><td>paid</td><td>Annuel</td></tr><tr><td>27</td><td>30000</td><td>2025-01-01</td><td>paid</td><td>Annuel</td></tr><tr><td>29</td><td>30000</td><td>2025-01-01</td><td>paid</td><td>Annuel</td></tr><tr><td>30</td><td>30000</td><td>2025-01-01</td><td>paid</td><td>Annuel</td></tr>
+    </table>
+    </div>
+<div id="sub_donation" style="display:none;">
+    <div class="add-form">
+        <h3>➕ Add New Donation</h3>
+        <div class="form-row">
+            <input type="text" id="newDonorName" placeholder="Donor Name" class="form-input">
+            <input type="number" id="newDonorAmount" placeholder="Amount" class="form-input">
+            <input type="text" id="newDonorMessage" placeholder="Message (optional)" class="form-input">
+        </div>
+        <button onclick="addNewDonation()" class="form-btn">➕ Add Donation</button>
+    </div>
+    
+    <h2>🤲 Donations Management</h2>
+    <table>
+        <tr><th>Donor</th><th>Amount</th><th>Date</th><th>Message</th><th>Actions</th></tr>
+        
+        <tr>
+            <td>Karim Abbas</td>
+            <td>2000</td>
+            <td>2025-01-20</td>
+            <td></td>
+            <td>
+                <button onclick="removeDonation(0)" class="action-btn delete">Delete</button>
+            </td>
+        </tr>
+        <tr>
+            <td>Amina Soufi</td>
+            <td>5000</td>
+            <td>2025-02-10</td>
+            <td>For orphan students</td>
+            <td>
+                <button onclick="removeDonation(1)" class="action-btn delete">Delete</button>
+            </td>
+        </tr>
+    </table>
+    </div>
+</div>
+</div>
+
+<script>
+// Navigation functions
+function showSection(id){
+    const sections = ['home','students','teachers','groups','events','subscriptions'];
+    sections.forEach(s => document.getElementById(s).style.display = 'none');
+    document.getElementById(id).style.display = 'block';
+    
+    // Update URL
+    window.location.hash = id;
+}
+
+function showSubSection(id, btn){
+    const parentId = btn.closest('[id]').id;
+    const subsections = document.querySelectorAll(`#${parentId} > div[id^="${parentId}_"]`);
+    subsections.forEach(s => s.style.display = 'none');
+    
+    document.getElementById(id).style.display = 'block';
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+}
+
+// Student operations
+function addNewStudent() {
+    const name = document.getElementById('newStudentName').value;
+    const email = document.getElementById('newStudentEmail').value;
+    const phone = document.getElementById('newStudentPhone').value;
+    const group = document.getElementById('newStudentGroup').value;
+    
+    if(!name || !email || !phone) {
+        alert('Please fill all required fields');
+        return;
+    }
+    
+    // Simulate adding (in real app, this would be an API call)
+    const table = document.querySelector('#students table tbody');
+    const newId = table.rows.length + 1;
+    
+    const newRow = document.createElement('tr');
+    newRow.innerHTML = `
+        <td>${newId}</td>
+        <td>${name}</td>
+        <td>${group}</td>
+        <td><span class="status unpaid">unpaid</span></td>
+        <td>${email}</td>
+        <td>${phone}</td>
+        <td>Quran Reading</td>
+        <td>Tafsir</td>
+        <td><button onclick="removeStudent(${newId})" class="action-btn delete">Delete</button></td>
+    `;
+    table.appendChild(newRow);
+    
+    // Clear form
+    document.getElementById('newStudentName').value = '';
+    document.getElementById('newStudentEmail').value = '';
+    document.getElementById('newStudentPhone').value = '';
+    
+    alert('Student added successfully!');
+}
+
+function removeStudent(studentId) {
+    if(confirm('Are you sure you want to remove this student?')) {
+        alert(`Student #${studentId} removed successfully!`);
+        // In real app, remove from table
+    }
+}
+
+// Teacher operations
+function addNewTeacher() {
+    const name = document.getElementById('newTeacherName').value;
+    const email = document.getElementById('newTeacherEmail').value;
+    const phone = document.getElementById('newTeacherPhone').value;
+    const skills = document.getElementById('newTeacherSkills').value;
+    
+    if(!name || !email) {
+        alert('Please fill all required fields');
+        return;
+    }
+    
+    alert(`Teacher ${name} added successfully!`);
+    
+    // Clear form
+    document.getElementById('newTeacherName').value = '';
+    document.getElementById('newTeacherEmail').value = '';
+    document.getElementById('newTeacherPhone').value = '';
+    document.getElementById('newTeacherSkills').value = '';
+}
+
+function removeTeacher(teacherId) {
+    if(confirm('Are you sure you want to remove this teacher?')) {
+        alert(`Teacher #${teacherId} removed successfully!`);
+    }
+}
+
+// Donation operations
+function addNewDonation() {
+    const name = document.getElementById('newDonorName').value;
+    const amount = document.getElementById('newDonorAmount').value;
+    const message = document.getElementById('newDonorMessage').value;
+    
+    if(!name || !amount) {
+        alert('Please fill all required fields');
+        return;
+    }
+    
+    alert(`Donation from ${name} recorded: ${amount} DA`);
+    
+    // Clear form
+    document.getElementById('newDonorName').value = '';
+    document.getElementById('newDonorAmount').value = '';
+    document.getElementById('newDonorMessage').value = '';
+}
+
+function removeDonation(index) {
+    if(confirm('Are you sure you want to remove this donation?')) {
+        alert(`Donation removed successfully!`);
+    }
+}
+
+// Event operations
+function addNewEvent(eventType) {
+    const name = document.getElementById(`new${eventType}EventName`).value;
+    const desc = document.getElementById(`new${eventType}EventDesc`).value;
+    
+    if(!name) {
+        alert('Please fill all required fields');
+        return;
+    }
+    
+    alert(`${eventType.charAt(0).toUpperCase() + eventType.slice(1)} event "${name}" added successfully!`);
+    
+    // Clear form
+    document.getElementById(`new${eventType}EventName`).value = '';
+    document.getElementById(`new${eventType}EventDesc`).value = '';
+}
+
+function removeEvent(eventName, eventType) {
+    if(confirm(`Are you sure you want to remove "${eventName}" event?`)) {
+        alert(`Event "${eventName}" removed successfully!`);
+    }
+}
+
+// Undo operation
+function undoAction() {
+    if(confirm('Undo last action?')) {
+        alert('Last action undone!');
+    }
+}
+
+// Initialize based on URL hash
+window.addEventListener('DOMContentLoaded', function() {
+    if(window.location.hash) {
+        const sectionId = window.location.hash.substring(1);
+        showSection(sectionId);
+    }
+});
+</script>
+
+</body>
+</html>
